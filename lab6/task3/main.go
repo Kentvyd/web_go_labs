@@ -6,6 +6,7 @@ import (
 	"time"
 )
 
+// generator генерирует числа и передаёт их через каналы.
 func generator(count int, numbers chan<- int, toParity chan<- int) {
 	for i := 0; i < count; i++ {
 		n := rand.Intn(100)
@@ -17,6 +18,7 @@ func generator(count int, numbers chan<- int, toParity chan<- int) {
 	close(toParity)
 }
 
+// parityChecker определяет чётность чисел.
 func parityChecker(in <-chan int, messages chan<- string) {
 	for n := range in {
 		if n%2 == 0 {
@@ -28,6 +30,7 @@ func parityChecker(in <-chan int, messages chan<- string) {
 	close(messages)
 }
 
+// main читает два канала с помощью select.
 func main() {
 	numbers := make(chan int)
 	toParity := make(chan int)

@@ -2,6 +2,7 @@ package main
 
 import "fmt"
 
+// generateFibonacci отправляет числа Фибоначчи в канал и закрывает его.
 func generateFibonacci(n int, ch chan<- int) {
 	a, b := 0, 1
 	for i := 0; i < n; i++ {
@@ -11,6 +12,7 @@ func generateFibonacci(n int, ch chan<- int) {
 	close(ch)
 }
 
+// printNumbers читает и выводит числа из канала.
 func printNumbers(ch <-chan int, done chan<- bool) {
 	for v := range ch {
 		fmt.Println("Получено:", v)
@@ -18,6 +20,7 @@ func printNumbers(ch <-chan int, done chan<- bool) {
 	done <- true
 }
 
+// main организует передачу чисел Фибоначчи через канал.
 func main() {
 	ch := make(chan int)
 	done := make(chan bool)

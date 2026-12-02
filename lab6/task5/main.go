@@ -22,6 +22,7 @@ type calcTask struct {
 	op   string
 }
 
+// calculate выполняет арифметическую операцию.
 func calculate(req Request) {
 	var res Result
 
@@ -45,12 +46,14 @@ func calculate(req Request) {
 	req.result <- res
 }
 
+// server обрабатывает запросы калькулятора в горутинах.
 func server(requests <-chan Request) {
 	for req := range requests {
 		go calculate(req)
 	}
 }
 
+// main отправляет запросы многопоточному калькулятору.
 func main() {
 	requests := make(chan Request)
 	go server(requests)

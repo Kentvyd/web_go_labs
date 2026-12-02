@@ -18,6 +18,7 @@ type result struct {
 	reversed string
 }
 
+// reverse переворачивает строку с учётом Unicode.
 func reverse(s string) string {
 	runes := []rune(s)
 	for i, j := 0, len(runes)-1; i < j; i, j = i+1, j-1 {
@@ -26,6 +27,7 @@ func reverse(s string) string {
 	return string(runes)
 }
 
+// worker обрабатывает задачи из канала.
 func worker(jobs <-chan job, results chan<- result, wg *sync.WaitGroup) {
 	defer wg.Done()
 
@@ -34,6 +36,7 @@ func worker(jobs <-chan job, results chan<- result, wg *sync.WaitGroup) {
 	}
 }
 
+// readLines читает строки из файла.
 func readLines(path string) ([]string, error) {
 	file, err := os.Open(path)
 	if err != nil {
@@ -49,6 +52,7 @@ func readLines(path string) ([]string, error) {
 	return lines, scanner.Err()
 }
 
+// main запускает пул воркеров для обработки строк файла.
 func main() {
 	path := "task6/input.txt"
 	if len(os.Args) > 1 {

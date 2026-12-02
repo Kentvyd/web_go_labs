@@ -7,6 +7,7 @@ import (
 	"time"
 )
 
+// factorial вычисляет факториал числа.
 func factorial(n int, wg *sync.WaitGroup) {
 	defer wg.Done()
 
@@ -19,6 +20,7 @@ func factorial(n int, wg *sync.WaitGroup) {
 	fmt.Printf("Факториал %d = %d\n", n, result)
 }
 
+// randomNumbers генерирует случайные числа.
 func randomNumbers(count int, wg *sync.WaitGroup) {
 	defer wg.Done()
 
@@ -31,6 +33,7 @@ func randomNumbers(count int, wg *sync.WaitGroup) {
 	fmt.Println("Случайные числа:", nums)
 }
 
+// seriesSum вычисляет сумму числового ряда.
 func seriesSum(n int, wg *sync.WaitGroup) {
 	defer wg.Done()
 
@@ -43,6 +46,7 @@ func seriesSum(n int, wg *sync.WaitGroup) {
 	fmt.Printf("Сумма ряда 1..%d = %d\n", n, sum)
 }
 
+// main запускает три функции в горутинах.
 func main() {
 	start := time.Now()
 	fmt.Println("Запуск трёх горутин...")

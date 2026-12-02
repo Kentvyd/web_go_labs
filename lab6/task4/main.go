@@ -5,6 +5,7 @@ import (
 	"sync"
 )
 
+// runCounter увеличивает общий счётчик с мьютексом или без него.
 func runCounter(useMutex bool) int {
 	var counter int
 	var mu sync.Mutex
@@ -30,6 +31,7 @@ func runCounter(useMutex bool) int {
 	return counter
 }
 
+// main сравнивает работу счётчика с мьютексом и без него.
 func main() {
 	fmt.Println("Без мьютекса (ожидалось 100000):", runCounter(false))
 	fmt.Println("С мьютексом  (ожидалось 100000):", runCounter(true))
