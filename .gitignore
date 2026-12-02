@@ -1,0 +1,20 @@
+# Локальные данные и секреты
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+token.txt
+cookies.txt
+.env
+.env.*
+lab10/keys/
+lab10/certs/
+*.key
+
+# Сборки, архивы и настройки редакторов
+*.exe
+*.test
+*.zip
+.idea/
+.vscode/
+.DS_Store
