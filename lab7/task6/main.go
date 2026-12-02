@@ -9,7 +9,6 @@ import (
 	"github.com/gorilla/websocket"
 )
 
-// страница чата, которую сервер отдаёт браузеру
 const page = `<!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -50,31 +49,30 @@ const page = `<!DOCTYPE html>
 </body>
 </html>`
 
-// upgrader превращает обычное HTTP-соединение в веб-сокет.
 var upgrader = websocket.Upgrader{
 	CheckOrigin: func(r *http.Request) bool { return true },
 }
 
-// Hub хранит подключённых клиентов и рассылает им сообщения.
 type Hub struct {
 	mu      sync.Mutex
 	clients map[*websocket.Conn]bool
 }
 
+// add регистрирует клиента чата.
 func (h *Hub) add(c *websocket.Conn) {
 	h.mu.Lock()
 	h.clients[c] = true
 	h.mu.Unlock()
 }
 
+// remove удаляет клиента чата.
 func (h *Hub) remove(c *websocket.Conn) {
 	h.mu.Lock()
 	delete(h.clients, c)
 	h.mu.Unlock()
 }
 
-// broadcast отправляет сообщение всем клиентам.
-// Мьютекс гарантирует, что в каждое соединение пишет только одна горутина за раз.
+// broadcast рассылает сообщение всем клиентам.
 func (h *Hub) broadcast(msg string) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
@@ -87,7 +85,7 @@ func (h *Hub) broadcast(msg string) {
 	}
 }
 
-// wsHandler обслуживает одного клиента чата.
+// wsHandler обрабатывает соединение клиента чата.
 func (h *Hub) wsHandler(w http.ResponseWriter, r *http.Request) {
 	conn, err := upgrader.Upgrade(w, r, nil)
 	if err != nil {
@@ -116,6 +114,7 @@ func (h *Hub) wsHandler(w http.ResponseWriter, r *http.Request) {
 	h.broadcast("Участник " + name + " вышел из чата")
 }
 
+// main запускает многопользовательский чат на веб-сокетах.
 func main() {
 	hub := &Hub{clients: make(map[*websocket.Conn]bool)}
 

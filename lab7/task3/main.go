@@ -14,7 +14,6 @@ import (
 	"syscall"
 )
 
-// Server хранит слушающий сокет и список активных соединений.
 type Server struct {
 	listener net.Listener
 	wg       sync.WaitGroup
@@ -22,20 +21,21 @@ type Server struct {
 	conns    map[net.Conn]bool
 }
 
+// addConn добавляет активное соединение.
 func (s *Server) addConn(c net.Conn) {
 	s.mu.Lock()
 	s.conns[c] = true
 	s.mu.Unlock()
 }
 
+// removeConn удаляет активное соединение.
 func (s *Server) removeConn(c net.Conn) {
 	s.mu.Lock()
 	delete(s.conns, c)
 	s.mu.Unlock()
 }
 
-// handle обслуживает одного клиента: читает строки и подтверждает каждую.
-// Работает в отдельной горутине, поэтому клиенты не мешают друг другу.
+// handle обрабатывает сообщения одного клиента.
 func (s *Server) handle(conn net.Conn) {
 	defer s.wg.Done()
 	defer conn.Close()
@@ -57,7 +57,7 @@ func (s *Server) handle(conn net.Conn) {
 	fmt.Println("Клиент отключился:", addr)
 }
 
-// closeAll предупреждает всех подключённых клиентов и закрывает их соединения.
+// closeAll закрывает активные соединения.
 func (s *Server) closeAll() {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -68,6 +68,7 @@ func (s *Server) closeAll() {
 	}
 }
 
+// main запускает сервер с корректной остановкой.
 func main() {
 	listener, err := net.Listen("tcp", ":9000")
 	if err != nil {
@@ -76,11 +77,9 @@ func main() {
 
 	s := &Server{listener: listener, conns: make(map[net.Conn]bool)}
 
-	// ctx отменяется, когда пользователь нажмёт Ctrl+C
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	// при сигнале закрываем слушающий сокет: Accept() вернёт ошибку и цикл закончится
 	go func() {
 		<-ctx.Done()
 		fmt.Println("\nПолучен сигнал остановки, закрываю сервер...")
@@ -104,7 +103,6 @@ func main() {
 		go s.handle(conn)
 	}
 
-	// graceful shutdown: закрываем активные соединения и ждём завершения всех обработчиков
 	s.closeAll()
 	s.wg.Wait()
 	fmt.Println("Сервер остановлен корректно")

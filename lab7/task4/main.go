@@ -7,7 +7,7 @@ import (
 	"net/http"
 )
 
-// helloHandler отвечает на GET /hello приветствием.
+// helloHandler возвращает приветствие.
 func helloHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		http.Error(w, "Метод не поддерживается", http.StatusMethodNotAllowed)
@@ -16,7 +16,7 @@ func helloHandler(w http.ResponseWriter, r *http.Request) {
 	fmt.Fprintln(w, "Привет! Это HTTP-сервер на Go.")
 }
 
-// dataHandler принимает JSON в POST /data и выводит его содержимое в консоль.
+// dataHandler принимает данные JSON.
 func dataHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		http.Error(w, "Метод не поддерживается", http.StatusMethodNotAllowed)
@@ -33,6 +33,7 @@ func dataHandler(w http.ResponseWriter, r *http.Request) {
 	fmt.Fprintln(w, "Данные получены")
 }
 
+// main запускает HTTP-сервер с двумя маршрутами.
 func main() {
 	http.HandleFunc("/hello", helloHandler)
 	http.HandleFunc("/data", dataHandler)

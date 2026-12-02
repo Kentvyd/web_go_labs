@@ -25,9 +25,13 @@ go run ./task6   (чат на веб-сокетах, порт 8080)
 
 ## Зависимость для task6
 Для веб-сокетов нужен внешний пакет. Один раз выполнить в папке lab7:
-go get github.com/gorilla/websocket
-(команда добавит зависимость в go.mod и создаст go.sum — их нужно закоммитить).
+go mod download
+Версия зависимости зафиксирована в go.mod и go.sum.
 
 ## Проверка HTTP (PowerShell)
 curl.exe http://localhost:8080/hello
 Invoke-RestMethod -Uri http://localhost:8080/data -Method Post -ContentType "application/json" -Body '{"name":"Ivan","age":20}'
+
+## Проверка работы
+
+В отдельном терминале выполните `go test ./...` для проверки сборки. Для TCP запустите сервер и клиент в разных терминалах, для HTTP проверьте GET /hello и POST /data по примерам выше. Для чата запустите task6 и откройте http://localhost:8080 в двух вкладках: сообщение одной вкладки должно появляться в обеих. Останавливайте серверы через Ctrl+C.

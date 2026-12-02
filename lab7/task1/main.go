@@ -8,6 +8,7 @@ import (
 	"strings"
 )
 
+// main запускает TCP-сервер и принимает соединения.
 func main() {
 	listener, err := net.Listen("tcp", ":9000")
 	if err != nil {
@@ -28,7 +29,7 @@ func main() {
 	}
 }
 
-// handle читает одно сообщение клиента, выводит его и отправляет подтверждение.
+// handle читает сообщение клиента и отправляет подтверждение.
 func handle(conn net.Conn) {
 	defer conn.Close()
 

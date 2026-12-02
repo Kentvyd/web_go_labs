@@ -8,6 +8,7 @@ import (
 	"strings"
 )
 
+// main подключается к TCP-серверу и обменивается сообщениями.
 func main() {
 	conn, err := net.Dial("tcp", "localhost:9000")
 	if err != nil {
@@ -20,10 +21,8 @@ func main() {
 	text, _ := bufio.NewReader(os.Stdin).ReadString('\n')
 	text = strings.TrimSpace(text)
 
-	// отправляем сообщение (одна строка, завершённая переводом строки)
 	fmt.Fprintln(conn, text)
 
-	// ждём ответ сервера
 	reply, err := bufio.NewReader(conn).ReadString('\n')
 	if err != nil {
 		fmt.Println("Ошибка чтения ответа:", err)
@@ -31,5 +30,4 @@ func main() {
 	}
 	fmt.Println("Ответ сервера:", strings.TrimSpace(reply))
 
-	// после выхода из main соединение закрывается (defer conn.Close())
 }
