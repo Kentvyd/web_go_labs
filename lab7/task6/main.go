@@ -1,6 +1,7 @@
 package main
 
 import (
+	_ "embed"
 	"fmt"
 	"log"
 	"net/http"
@@ -9,45 +10,14 @@ import (
 	"github.com/gorilla/websocket"
 )
 
-const page = `<!DOCTYPE html>
-<html lang="ru">
-<head>
-	<meta charset="utf-8">
-	<title>Чат</title>
-</head>
-<body>
-	<h2>Чат на веб-сокетах</h2>
-	<div id="chat" style="border:1px solid #999;height:300px;overflow:auto;padding:6px"></div>
-	<input id="msg" placeholder="Сообщение" style="width:70%">
-	<button onclick="sendMsg()">Отправить</button>
-	<script>
-		var name = prompt("Ваше имя:") || "Аноним";
-		var ws = new WebSocket("ws://" + location.host + "/ws?name=" + encodeURIComponent(name));
-		var chat = document.getElementById("chat");
+//go:embed index.html
+var page string
 
-		ws.onmessage = function (e) {
-			var line = document.createElement("div");
-			line.textContent = e.data;
-			chat.appendChild(line);
-			chat.scrollTop = chat.scrollHeight;
-		};
+//go:embed style.css
+var styles string
 
-		function sendMsg() {
-			var input = document.getElementById("msg");
-			if (input.value) {
-				ws.send(input.value);
-				input.value = "";
-			}
-		}
-
-		document.getElementById("msg").addEventListener("keydown", function (e) {
-			if (e.key === "Enter") {
-				sendMsg();
-			}
-		});
-	</script>
-</body>
-</html>`
+//go:embed script.js
+var script string
 
 var upgrader = websocket.Upgrader{
 	CheckOrigin: func(r *http.Request) bool { return true },
@@ -125,6 +95,14 @@ func main() {
 		}
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		fmt.Fprint(w, page)
+	})
+	http.HandleFunc("/style.css", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/css; charset=utf-8")
+		fmt.Fprint(w, styles)
+	})
+	http.HandleFunc("/script.js", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
+		fmt.Fprint(w, script)
 	})
 	http.HandleFunc("/ws", hub.wsHandler)
 

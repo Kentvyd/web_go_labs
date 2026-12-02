@@ -1,0 +1,10 @@
+#chat {
+	border: 1px solid #999;
+	height: 300px;
+	overflow: auto;
+	padding: 6px;
+}
+
+#msg {
+	width: 70%;
+}
