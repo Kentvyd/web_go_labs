@@ -5,7 +5,6 @@ import (
 	"math"
 )
 
-// Shape — любая фигура, у которой можно посчитать площадь.
 type Shape interface {
 	Area() float64
 }
@@ -15,6 +14,7 @@ type Rectangle struct {
 	height float64
 }
 
+// Area вычисляет площадь фигуры.
 func (r Rectangle) Area() float64 {
 	return r.width * r.height
 }
@@ -23,10 +23,12 @@ type Circle struct {
 	radius float64
 }
 
+// Area вычисляет площадь фигуры.
 func (c Circle) Area() float64 {
 	return math.Pi * c.radius * c.radius
 }
 
+// main демонстрирует реализацию интерфейса Shape.
 func main() {
 	var s Shape
 

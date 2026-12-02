@@ -7,16 +7,17 @@ type Person struct {
 	age  int
 }
 
+// PrintInfo выводит сведения о человеке.
 func (p Person) PrintInfo() {
 	fmt.Println("Имя:", p.name, "| Возраст:", p.age)
 }
 
-// Birthday увеличивает возраст на 1 год.
-// Получатель *Person (указатель) нужен, чтобы изменить самого человека, а не его копию.
+// Birthday увеличивает возраст на один год.
 func (p *Person) Birthday() {
 	p.age++
 }
 
+// main демонстрирует увеличение возраста.
 func main() {
 	p := Person{name: "Иван", age: 20}
 

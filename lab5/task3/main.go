@@ -9,11 +9,12 @@ type Circle struct {
 	radius float64
 }
 
-// Area вычисляет площадь круга: π * r².
+// Area вычисляет площадь фигуры.
 func (c Circle) Area() float64 {
 	return math.Pi * c.radius * c.radius
 }
 
+// main выводит площадь круга.
 func main() {
 	c := Circle{radius: 5}
 
