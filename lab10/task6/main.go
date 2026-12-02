@@ -35,6 +35,7 @@ type Server struct {
 	now      func() time.Time
 }
 
+// NewServer создаёт сервер с учебными аккаунтами.
 func NewServer() *Server {
 	return &Server{
 		sessions: make(map[string]*session),
@@ -46,6 +47,7 @@ func NewServer() *Server {
 	}
 }
 
+// randomHex генерирует случайную шестнадцатеричную строку.
 func randomHex(n int) string {
 	b := make([]byte, n)
 	if _, err := rand.Read(b); err != nil {
@@ -54,16 +56,19 @@ func randomHex(n int) string {
 	return hex.EncodeToString(b)
 }
 
+// writeJSON отправляет ответ в формате JSON.
 func writeJSON(w http.ResponseWriter, status int, v any) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(status)
 	json.NewEncoder(w).Encode(v)
 }
 
+// writeErr отправляет ошибку в формате JSON.
 func writeErr(w http.ResponseWriter, status int, message string) {
 	writeJSON(w, status, map[string]string{"error": message})
 }
 
+// login создаёт сессию и выдаёт CSRF-токен.
 func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		writeErr(w, http.StatusMethodNotAllowed, "метод не поддерживается")
@@ -99,6 +104,7 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]string{"username": creds.Username, "csrf_token": csrf})
 }
 
+// protected проверяет сессию и CSRF-токен.
 func (s *Server) protected(next func(w http.ResponseWriter, r *http.Request, sess *session)) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		cookie, err := r.Cookie("session_id")
@@ -132,10 +138,12 @@ func (s *Server) protected(next func(w http.ResponseWriter, r *http.Request, ses
 	})
 }
 
+// me возвращает данные пользователя и CSRF-токен.
 func (s *Server) me(w http.ResponseWriter, r *http.Request, sess *session) {
 	writeJSON(w, http.StatusOK, map[string]string{"username": sess.username, "csrf_token": sess.csrf})
 }
 
+// notesRoot обрабатывает получение и создание заметок.
 func (s *Server) notesRoot(w http.ResponseWriter, r *http.Request, sess *session) {
 	switch r.Method {
 	case http.MethodGet:
@@ -162,6 +170,7 @@ func (s *Server) notesRoot(w http.ResponseWriter, r *http.Request, sess *session
 	}
 }
 
+// noteByID обрабатывает удаление заметки пользователя.
 func (s *Server) noteByID(w http.ResponseWriter, r *http.Request, sess *session) {
 	if r.Method != http.MethodDelete {
 		writeErr(w, http.StatusMethodNotAllowed, "метод не поддерживается")
@@ -186,6 +195,7 @@ func (s *Server) noteByID(w http.ResponseWriter, r *http.Request, sess *session)
 	writeErr(w, http.StatusNotFound, "заметка не найдена")
 }
 
+// logout завершает сессию и удаляет cookie.
 func (s *Server) logout(w http.ResponseWriter, r *http.Request, sess *session) {
 	if r.Method != http.MethodPost {
 		writeErr(w, http.StatusMethodNotAllowed, "метод не поддерживается")
@@ -200,6 +210,7 @@ func (s *Server) logout(w http.ResponseWriter, r *http.Request, sess *session) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
+// Routes настраивает маршруты с защитой сессий и CSRF.
 func (s *Server) Routes() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/login", s.login)
@@ -213,6 +224,7 @@ func (s *Server) Routes() http.Handler {
 	return mux
 }
 
+// main запускает сервер с сессиями и защитой от CSRF.
 func main() {
 	fmt.Println("Сервер с сессиями и защитой от CSRF запущен на http://localhost:8080 (admin/admin123, user/user123)")
 	log.Fatal(http.ListenAndServe(":8080", NewServer().Routes()))

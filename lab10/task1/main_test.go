@@ -2,6 +2,7 @@ package main
 
 import "testing"
 
+// TestComputeHashKnownValues сверяет вычисленные хэши с известными значениями.
 func TestComputeHashKnownValues(t *testing.T) {
 	cases := []struct {
 		algo string
@@ -22,12 +23,14 @@ func TestComputeHashKnownValues(t *testing.T) {
 	}
 }
 
+// TestComputeHashUnknownAlgorithm проверяет обработку неизвестного алгоритма.
 func TestComputeHashUnknownAlgorithm(t *testing.T) {
 	if _, err := computeHash("crc32", "hello"); err == nil {
 		t.Error("ожидалась ошибка для неизвестного алгоритма")
 	}
 }
 
+// TestVerifyHash проверяет подтверждение и нарушение целостности.
 func TestVerifyHash(t *testing.T) {
 	good := "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"
 

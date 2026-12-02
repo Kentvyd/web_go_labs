@@ -16,6 +16,7 @@ type env struct {
 	s   *Server
 }
 
+// newEnv запускает тестовый сервер.
 func newEnv(t *testing.T) *env {
 	t.Helper()
 	s := NewServer()
@@ -24,6 +25,7 @@ func newEnv(t *testing.T) *env {
 	return &env{srv: srv, s: s}
 }
 
+// browser создаёт HTTP-клиента с хранилищем cookie.
 func (e *env) browser(t *testing.T) *http.Client {
 	t.Helper()
 	jar, err := cookiejar.New(nil)
@@ -33,6 +35,7 @@ func (e *env) browser(t *testing.T) *http.Client {
 	return &http.Client{Jar: jar}
 }
 
+// call отправляет тестовый HTTP-запрос.
 func (e *env) call(t *testing.T, c *http.Client, method, path, csrf, body string) (int, string) {
 	t.Helper()
 	req, err := http.NewRequest(method, e.srv.URL+path, strings.NewReader(body))
@@ -51,6 +54,7 @@ func (e *env) call(t *testing.T, c *http.Client, method, path, csrf, body string
 	return resp.StatusCode, string(data)
 }
 
+// login выполняет вход и возвращает CSRF-токен.
 func (e *env) login(t *testing.T, c *http.Client, user, password string) string {
 	t.Helper()
 	code, body := e.call(t, c, http.MethodPost, "/login", "", `{"username":"`+user+`","password":"`+password+`"}`)
@@ -66,6 +70,7 @@ func (e *env) login(t *testing.T, c *http.Client, user, password string) string 
 	return resp.CSRF
 }
 
+// TestSessionCookieFlags проверяет защитные атрибуты cookie.
 func TestSessionCookieFlags(t *testing.T) {
 	e := newEnv(t)
 	resp, err := http.Post(e.srv.URL+"/login", "application/json", strings.NewReader(`{"username":"user","password":"user123"}`))
@@ -94,6 +99,7 @@ func TestSessionCookieFlags(t *testing.T) {
 	}
 }
 
+// TestLoginFailures проверяет отказы при входе.
 func TestLoginFailures(t *testing.T) {
 	e := newEnv(t)
 	c := e.browser(t)
@@ -108,6 +114,7 @@ func TestLoginFailures(t *testing.T) {
 	}
 }
 
+// TestCSRFProtection проверяет отклонение запроса без верного CSRF-токена.
 func TestCSRFProtection(t *testing.T) {
 	e := newEnv(t)
 	c := e.browser(t)
@@ -132,6 +139,7 @@ func TestCSRFProtection(t *testing.T) {
 	}
 }
 
+// TestCSRFOnDeleteAndLogout проверяет CSRF-защиту удаления и выхода.
 func TestCSRFOnDeleteAndLogout(t *testing.T) {
 	e := newEnv(t)
 	c := e.browser(t)
@@ -159,6 +167,7 @@ func TestCSRFOnDeleteAndLogout(t *testing.T) {
 	}
 }
 
+// TestUsersAreIsolated проверяет изоляцию данных пользователей.
 func TestUsersAreIsolated(t *testing.T) {
 	e := newEnv(t)
 	alice, bob := e.browser(t), e.browser(t)
@@ -174,6 +183,7 @@ func TestUsersAreIsolated(t *testing.T) {
 	}
 }
 
+// TestSessionExpires проверяет истечение срока сессии.
 func TestSessionExpires(t *testing.T) {
 	e := newEnv(t)
 	current := time.Now()
@@ -191,6 +201,7 @@ func TestSessionExpires(t *testing.T) {
 	}
 }
 
+// TestNewLoginNewSession проверяет создание новой сессии при входе.
 func TestNewLoginNewSession(t *testing.T) {
 	e := newEnv(t)
 	first := e.login(t, e.browser(t), "user", "user123")

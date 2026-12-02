@@ -11,11 +11,13 @@ import (
 
 var testSecret = []byte("test-secret-key")
 
+// newTestServer создаёт тестовый сервер с заданным ключом.
 func newTestServer() (*Server, http.Handler) {
 	s := NewServer(testSecret)
 	return s, s.Routes()
 }
 
+// do выполняет тестовый HTTP-запрос.
 func do(h http.Handler, method, path, token, body string) *httptest.ResponseRecorder {
 	req := httptest.NewRequest(method, path, strings.NewReader(body))
 	if token != "" {
@@ -26,6 +28,7 @@ func do(h http.Handler, method, path, token, body string) *httptest.ResponseReco
 	return rec
 }
 
+// loginToken выполняет вход и возвращает токен.
 func loginToken(t *testing.T, h http.Handler, user, password string) string {
 	t.Helper()
 	rec := do(h, http.MethodPost, "/login", "", `{"username":"`+user+`","password":"`+password+`"}`)
@@ -41,6 +44,7 @@ func loginToken(t *testing.T, h http.Handler, user, password string) string {
 	return resp.Token
 }
 
+// TestLoginSuccess проверяет успешный вход.
 func TestLoginSuccess(t *testing.T) {
 	_, h := newTestServer()
 	for user, role := range map[string]string{"user": "user", "admin": "admin"} {
@@ -56,6 +60,7 @@ func TestLoginSuccess(t *testing.T) {
 	}
 }
 
+// TestLoginFailures проверяет отказы при входе.
 func TestLoginFailures(t *testing.T) {
 	_, h := newTestServer()
 	cases := []struct {
@@ -78,6 +83,7 @@ func TestLoginFailures(t *testing.T) {
 	}
 }
 
+// TestPublicNeedsNoToken проверяет доступ к открытому ресурсу.
 func TestPublicNeedsNoToken(t *testing.T) {
 	_, h := newTestServer()
 	if rec := do(h, http.MethodGet, "/public/info", "", ""); rec.Code != http.StatusOK {
@@ -85,6 +91,7 @@ func TestPublicNeedsNoToken(t *testing.T) {
 	}
 }
 
+// TestProfileWithValidToken проверяет доступ с действующим токеном.
 func TestProfileWithValidToken(t *testing.T) {
 	_, h := newTestServer()
 	token := loginToken(t, h, "user", "user123")
@@ -99,6 +106,7 @@ func TestProfileWithValidToken(t *testing.T) {
 	}
 }
 
+// TestInvalidTokens проверяет отклонение недействительных токенов.
 func TestInvalidTokens(t *testing.T) {
 	_, h := newTestServer()
 	valid := loginToken(t, h, "user", "user123")
@@ -143,6 +151,7 @@ func TestInvalidTokens(t *testing.T) {
 	}
 }
 
+// TestExpiredToken проверяет отказ при просроченном токене.
 func TestExpiredToken(t *testing.T) {
 	s, h := newTestServer()
 	current := time.Now()
@@ -160,6 +169,7 @@ func TestExpiredToken(t *testing.T) {
 	}
 }
 
+// TestRoles проверяет ограничения доступа по ролям.
 func TestRoles(t *testing.T) {
 	_, h := newTestServer()
 	userToken := loginToken(t, h, "user", "user123")
@@ -186,6 +196,7 @@ func TestRoles(t *testing.T) {
 	}
 }
 
+// TestMethodNotAllowedOnProtected проверяет отказ при неподдерживаемом методе.
 func TestMethodNotAllowedOnProtected(t *testing.T) {
 	_, h := newTestServer()
 	token := loginToken(t, h, "user", "user123")

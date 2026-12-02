@@ -15,6 +15,7 @@ import (
 	"strings"
 )
 
+// generateKeyPair создаёт и сохраняет пару ключей RSA.
 func generateKeyPair(dir, name string) error {
 	key, err := rsa.GenerateKey(rand.Reader, 2048)
 	if err != nil {
@@ -40,6 +41,7 @@ func generateKeyPair(dir, name string) error {
 	return os.WriteFile(filepath.Join(dir, name+"_public.pem"), pubPEM, 0o644)
 }
 
+// readPEM читает содержимое первого блока PEM.
 func readPEM(path string) ([]byte, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {
@@ -52,6 +54,7 @@ func readPEM(path string) ([]byte, error) {
 	return block.Bytes, nil
 }
 
+// loadPrivateKey загружает закрытый ключ RSA.
 func loadPrivateKey(path string) (*rsa.PrivateKey, error) {
 	der, err := readPEM(path)
 	if err != nil {
@@ -68,6 +71,7 @@ func loadPrivateKey(path string) (*rsa.PrivateKey, error) {
 	return key, nil
 }
 
+// loadPublicKey загружает открытый ключ RSA.
 func loadPublicKey(path string) (*rsa.PublicKey, error) {
 	der, err := readPEM(path)
 	if err != nil {
@@ -84,16 +88,19 @@ func loadPublicKey(path string) (*rsa.PublicKey, error) {
 	return key, nil
 }
 
+// sign подписывает сообщение с помощью RSA-PSS.
 func sign(priv *rsa.PrivateKey, message []byte) ([]byte, error) {
 	hashed := sha256.Sum256(message)
 	return rsa.SignPSS(rand.Reader, priv, crypto.SHA256, hashed[:], nil)
 }
 
+// verify проверяет цифровую подпись.
 func verify(pub *rsa.PublicKey, message, signature []byte) error {
 	hashed := sha256.Sum256(message)
 	return rsa.VerifyPSS(pub, crypto.SHA256, hashed[:], signature, nil)
 }
 
+// check завершает программу при ошибке.
 func check(err error) {
 	if err != nil {
 		fmt.Println("Ошибка:", err)
@@ -101,6 +108,7 @@ func check(err error) {
 	}
 }
 
+// report выводит результат проверки подписи.
 func report(err error) {
 	if err == nil {
 		fmt.Println("  Подпись верна: сообщение подписал владелец ключа и оно не изменялось.")
@@ -109,6 +117,7 @@ func report(err error) {
 	}
 }
 
+// main демонстрирует обмен подписанными сообщениями.
 func main() {
 	dir := "keys"
 	message := "Перевести 100 рублей на счёт Боба"

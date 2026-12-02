@@ -5,6 +5,7 @@ import (
 	"testing"
 )
 
+// TestKeyFilesAndSignature проверяет сохранение ключей, подпись и её проверку.
 func TestKeyFilesAndSignature(t *testing.T) {
 	dir := t.TempDir()
 	if err := generateKeyPair(dir, "alice"); err != nil {
@@ -32,6 +33,7 @@ func TestKeyFilesAndSignature(t *testing.T) {
 	}
 }
 
+// TestSignatureFromAnotherKey проверяет отказ при подписи другим ключом.
 func TestSignatureFromAnotherKey(t *testing.T) {
 	dir := t.TempDir()
 	for _, name := range []string{"alice", "mallory"} {
@@ -52,6 +54,7 @@ func TestSignatureFromAnotherKey(t *testing.T) {
 	}
 }
 
+// TestSignatureIsRandomized проверяет случайность подписей RSA-PSS.
 func TestSignatureIsRandomized(t *testing.T) {
 	dir := t.TempDir()
 	if err := generateKeyPair(dir, "alice"); err != nil {
@@ -71,6 +74,7 @@ func TestSignatureIsRandomized(t *testing.T) {
 	}
 }
 
+// TestLoadErrors проверяет ошибки при загрузке ключей.
 func TestLoadErrors(t *testing.T) {
 	dir := t.TempDir()
 	if _, err := loadPrivateKey(filepath.Join(dir, "нет_такого.pem")); err == nil {

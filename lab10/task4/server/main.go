@@ -12,6 +12,7 @@ import (
 	"strings"
 )
 
+// loadConfig настраивает TLS с проверкой сертификата клиента.
 func loadConfig() (*tls.Config, error) {
 	cert, err := tls.LoadX509KeyPair("certs/server.pem", "certs/server.key")
 	if err != nil {
@@ -33,6 +34,7 @@ func loadConfig() (*tls.Config, error) {
 	}, nil
 }
 
+// handle обрабатывает защищённое соединение клиента.
 func handle(conn net.Conn) {
 	defer conn.Close()
 
@@ -58,6 +60,7 @@ func handle(conn net.Conn) {
 	fmt.Fprintln(conn, "Сообщение получено по защищённому каналу: "+message)
 }
 
+// main запускает многопользовательский TLS-сервер.
 func main() {
 	cfg, err := loadConfig()
 	if err != nil {

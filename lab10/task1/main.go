@@ -19,6 +19,7 @@ var algorithms = map[string]func() hash.Hash{
 	"sha512": sha512.New,
 }
 
+// computeHash вычисляет хэш строки выбранным алгоритмом.
 func computeHash(algo, text string) (string, error) {
 	newHash, ok := algorithms[algo]
 	if !ok {
@@ -29,6 +30,7 @@ func computeHash(algo, text string) (string, error) {
 	return hex.EncodeToString(h.Sum(nil)), nil
 }
 
+// verifyHash проверяет соответствие строки заданному хэшу.
 func verifyHash(algo, text, expected string) (bool, error) {
 	actual, err := computeHash(algo, text)
 	if err != nil {
@@ -38,12 +40,14 @@ func verifyHash(algo, text, expected string) (bool, error) {
 	return subtle.ConstantTimeCompare([]byte(actual), []byte(expected)) == 1, nil
 }
 
+// ask считывает строку после приглашения.
 func ask(in *bufio.Scanner, prompt string) string {
 	fmt.Print(prompt)
 	in.Scan()
 	return strings.TrimSpace(in.Text())
 }
 
+// chooseAlgo запрашивает алгоритм хэширования.
 func chooseAlgo(in *bufio.Scanner) string {
 	algo := strings.ToLower(ask(in, "Алгоритм (md5, sha256, sha512; Enter — sha256): "))
 	if algo == "" {
@@ -52,6 +56,7 @@ func chooseAlgo(in *bufio.Scanner) string {
 	return algo
 }
 
+// main запускает меню хэширования и проверки целостности.
 func main() {
 	in := bufio.NewScanner(os.Stdin)
 	for {

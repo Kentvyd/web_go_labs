@@ -14,6 +14,7 @@ import (
 	"strings"
 )
 
+// newGCM создаёт шифр AES-GCM с ключом из пароля.
 func newGCM(passphrase string) (cipher.AEAD, error) {
 	key := sha256.Sum256([]byte(passphrase))
 	block, err := aes.NewCipher(key[:])
@@ -23,6 +24,7 @@ func newGCM(passphrase string) (cipher.AEAD, error) {
 	return cipher.NewGCM(block)
 }
 
+// encrypt шифрует строку и кодирует результат в base64.
 func encrypt(plaintext, passphrase string) (string, error) {
 	gcm, err := newGCM(passphrase)
 	if err != nil {
@@ -36,6 +38,7 @@ func encrypt(plaintext, passphrase string) (string, error) {
 	return base64.StdEncoding.EncodeToString(sealed), nil
 }
 
+// decrypt расшифровывает данные и проверяет их целостность.
 func decrypt(encoded, passphrase string) (string, error) {
 	data, err := base64.StdEncoding.DecodeString(strings.TrimSpace(encoded))
 	if err != nil {
@@ -56,12 +59,14 @@ func decrypt(encoded, passphrase string) (string, error) {
 	return string(plaintext), nil
 }
 
+// ask считывает строку после приглашения.
 func ask(in *bufio.Scanner, prompt string) string {
 	fmt.Print(prompt)
 	in.Scan()
 	return strings.TrimSpace(in.Text())
 }
 
+// main запускает меню шифрования и расшифрования.
 func main() {
 	in := bufio.NewScanner(os.Stdin)
 	for {

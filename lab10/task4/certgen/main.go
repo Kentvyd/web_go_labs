@@ -15,6 +15,7 @@ import (
 	"time"
 )
 
+// serial создаёт случайный серийный номер сертификата.
 func serial() *big.Int {
 	n, err := rand.Int(rand.Reader, new(big.Int).Lsh(big.NewInt(1), 62))
 	if err != nil {
@@ -23,6 +24,7 @@ func serial() *big.Int {
 	return n
 }
 
+// issue выпускает сертификат и создаёт его ключ.
 func issue(tmpl, parent *x509.Certificate, parentKey *ecdsa.PrivateKey) (*x509.Certificate, *ecdsa.PrivateKey, error) {
 	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 	if err != nil {
@@ -39,10 +41,12 @@ func issue(tmpl, parent *x509.Certificate, parentKey *ecdsa.PrivateKey) (*x509.C
 	return cert, key, err
 }
 
+// writePEM записывает данные в формате PEM.
 func writePEM(path, blockType string, der []byte, mode os.FileMode) error {
 	return os.WriteFile(path, pem.EncodeToMemory(&pem.Block{Type: blockType, Bytes: der}), mode)
 }
 
+// saveCert сохраняет сертификат и закрытый ключ.
 func saveCert(dir, name string, cert *x509.Certificate, key *ecdsa.PrivateKey) error {
 	if err := writePEM(filepath.Join(dir, name+".pem"), "CERTIFICATE", cert.Raw, 0o644); err != nil {
 		return err
@@ -57,6 +61,7 @@ func saveCert(dir, name string, cert *x509.Certificate, key *ecdsa.PrivateKey) e
 	return writePEM(filepath.Join(dir, name+".key"), "EC PRIVATE KEY", keyDER, 0o600)
 }
 
+// main создаёт сертификаты для взаимной TLS-аутентификации.
 func main() {
 	dir := "certs"
 	if err := os.MkdirAll(dir, 0o700); err != nil {
