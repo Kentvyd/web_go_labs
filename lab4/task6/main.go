@@ -2,6 +2,7 @@ package main
 
 import "fmt"
 
+// main выводит числа в обратном порядке.
 func main() {
 	var n int
 	fmt.Print("Введите количество чисел: ")

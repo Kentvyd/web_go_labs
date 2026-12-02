@@ -8,6 +8,7 @@ import (
 	"strings"
 )
 
+// main суммирует введённые числа.
 func main() {
 	reader := bufio.NewReader(os.Stdin)
 

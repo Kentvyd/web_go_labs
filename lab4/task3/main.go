@@ -2,6 +2,7 @@ package main
 
 import "fmt"
 
+// main удаляет запись из карты по имени.
 func main() {
 	ages := map[string]int{
 		"Алексей": 25,

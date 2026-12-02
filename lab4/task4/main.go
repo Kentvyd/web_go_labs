@@ -7,6 +7,7 @@ import (
 	"strings"
 )
 
+// main переводит введённую строку в верхний регистр.
 func main() {
 	reader := bufio.NewReader(os.Stdin)
 
