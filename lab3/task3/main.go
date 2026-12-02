@@ -6,6 +6,7 @@ import (
 	"lab3/stringutils"
 )
 
+// main демонстрирует реверс строки.
 func main() {
 	str := "Привет, Go!"
 

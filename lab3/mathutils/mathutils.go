@@ -1,7 +1,6 @@
 package mathutils
 
-// Factorial вычисляет факториал числа n (n!).
-// Для n <= 1 возвращает 1 (0! = 1! = 1 по определению).
+// Factorial вычисляет факториал числа.
 func Factorial(n int) int {
 	if n <= 1 {
 		return 1
