@@ -11,6 +11,7 @@ import (
 
 const baseURL = "http://localhost:8080"
 
+// runClient выполняет сценарий одного клиента.
 func runClient(id int) string {
 	c := client.New(baseURL)
 	if err := c.Login("user", "user123"); err != nil {
@@ -51,6 +52,7 @@ func runClient(id int) string {
 	return fmt.Sprintf("Клиент %d: все операции выполнены успешно (id=%d)", id, created.ID)
 }
 
+// main запускает несколько клиентов одновременно.
 func main() {
 	n := flag.Int("clients", 5, "сколько клиентов запустить одновременно")
 	flag.Parse()

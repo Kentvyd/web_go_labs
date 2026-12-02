@@ -20,6 +20,7 @@ type App struct {
 	Logout      func() error
 }
 
+// ask считывает строку после приглашения.
 func (a *App) ask(prompt string) (string, bool) {
 	fmt.Fprint(a.Out, prompt)
 	if !a.In.Scan() {
@@ -28,6 +29,7 @@ func (a *App) ask(prompt string) (string, bool) {
 	return strings.TrimSpace(a.In.Text()), true
 }
 
+// askInt считывает целое число.
 func (a *App) askInt(prompt string) (int, bool) {
 	text, ok := a.ask(prompt)
 	if !ok {
@@ -41,6 +43,7 @@ func (a *App) askInt(prompt string) (int, bool) {
 	return n, true
 }
 
+// askOptInt считывает необязательное целое число.
 func (a *App) askOptInt(prompt string) (int, bool) {
 	text, ok := a.ask(prompt)
 	if !ok {
@@ -57,6 +60,7 @@ func (a *App) askOptInt(prompt string) (int, bool) {
 	return n, true
 }
 
+// message формирует сообщение об ошибке.
 func message(err error) string {
 	var apiErr *client.APIError
 	if errors.As(err, &apiErr) {
@@ -65,6 +69,7 @@ func message(err error) string {
 	return err.Error()
 }
 
+// fail выводит понятное сообщение об ошибке.
 func (a *App) fail(err error) {
 	var apiErr *client.APIError
 	if !errors.As(err, &apiErr) {
@@ -85,6 +90,7 @@ func (a *App) fail(err error) {
 	}
 }
 
+// printMenu выводит пункты меню.
 func (a *App) printMenu() {
 	fmt.Fprintln(a.Out, "\n=== Управление пользователями ===")
 	fmt.Fprintln(a.Out, "1. Показать список")
@@ -99,6 +105,7 @@ func (a *App) printMenu() {
 	fmt.Fprintln(a.Out, "0. Выход")
 }
 
+// Run запускает цикл консольного меню.
 func (a *App) Run() {
 	for {
 		a.printMenu()
@@ -138,6 +145,7 @@ func (a *App) Run() {
 	}
 }
 
+// list выводит список пользователей с фильтрами.
 func (a *App) list() {
 	var q client.ListQuery
 	name, ok := a.ask("Фильтр по имени (Enter — без фильтра): ")
@@ -164,6 +172,7 @@ func (a *App) list() {
 	fmt.Fprintln(a.Out, client.FormatList(resp))
 }
 
+// show выводит сведения об одном пользователе.
 func (a *App) show() {
 	id, ok := a.askInt("id пользователя: ")
 	if !ok {
@@ -177,6 +186,7 @@ func (a *App) show() {
 	fmt.Fprintln(a.Out, client.FormatUser(u))
 }
 
+// add считывает данные и создаёт пользователя.
 func (a *App) add() {
 	name, ok := a.ask("Имя: ")
 	if !ok {
@@ -199,6 +209,7 @@ func (a *App) add() {
 	fmt.Fprintln(a.Out, "Пользователь создан:", client.FormatUser(created))
 }
 
+// update считывает новые данные и обновляет пользователя.
 func (a *App) update() {
 	id, ok := a.askInt("id пользователя: ")
 	if !ok {
@@ -247,6 +258,7 @@ func (a *App) update() {
 	fmt.Fprintln(a.Out, "Пользователь обновлён:", client.FormatUser(updated))
 }
 
+// remove удаляет пользователя после подтверждения.
 func (a *App) remove() {
 	id, ok := a.askInt("id пользователя: ")
 	if !ok {
@@ -267,6 +279,7 @@ func (a *App) remove() {
 	fmt.Fprintln(a.Out, "Пользователь удалён.")
 }
 
+// SignIn считывает учётные данные и выполняет вход.
 func (a *App) SignIn() bool {
 	username, ok := a.ask("Логин (Enter — отмена): ")
 	if !ok || username == "" {
@@ -284,6 +297,7 @@ func (a *App) SignIn() bool {
 	return true
 }
 
+// signOut завершает сессию пользователя.
 func (a *App) signOut() {
 	if a.Logout != nil {
 		if err := a.Logout(); err != nil {

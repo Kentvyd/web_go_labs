@@ -6,6 +6,7 @@ import (
 	"strings"
 )
 
+// Login выполняет вход и сохраняет токен.
 func (c *Client) Login(username, password string) error {
 	var resp struct {
 		Token string `json:"token"`
@@ -18,16 +19,19 @@ func (c *Client) Login(username, password string) error {
 	return nil
 }
 
+// Logout завершает сессию и очищает токен.
 func (c *Client) Logout() error {
 	err := c.do(http.MethodPost, "/logout", nil, nil)
 	c.Token = ""
 	return err
 }
 
+// SaveToken сохраняет токен в файл.
 func (c *Client) SaveToken(path string) error {
 	return os.WriteFile(path, []byte(c.Token), 0o600)
 }
 
+// LoadToken загружает токен из файла.
 func (c *Client) LoadToken(path string) {
 	data, err := os.ReadFile(path)
 	if err == nil {

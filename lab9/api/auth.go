@@ -23,6 +23,7 @@ type Auth struct {
 	ttl      time.Duration
 }
 
+// NewAuth создаёт систему авторизации с учебными аккаунтами.
 func NewAuth() *Auth {
 	return &Auth{
 		accounts: map[string]string{"admin": "admin123", "user": "user123"},
@@ -31,6 +32,7 @@ func NewAuth() *Auth {
 	}
 }
 
+// newToken создаёт случайный токен сессии.
 func newToken() (string, error) {
 	b := make([]byte, 32)
 	if _, err := rand.Read(b); err != nil {
@@ -39,6 +41,7 @@ func newToken() (string, error) {
 	return hex.EncodeToString(b), nil
 }
 
+// bearerToken извлекает токен из заголовка Authorization.
 func bearerToken(r *http.Request) string {
 	header := r.Header.Get("Authorization")
 	if !strings.HasPrefix(header, "Bearer ") {
@@ -47,6 +50,7 @@ func bearerToken(r *http.Request) string {
 	return strings.TrimSpace(strings.TrimPrefix(header, "Bearer "))
 }
 
+// username проверяет токен и возвращает имя пользователя.
 func (a *Auth) username(token string) (string, bool) {
 	if token == "" {
 		return "", false
@@ -65,6 +69,7 @@ func (a *Auth) username(token string) (string, bool) {
 	return s.username, true
 }
 
+// login проверяет учётные данные и выдаёт токен.
 func (a *Auth) login(w http.ResponseWriter, r *http.Request) error {
 	if r.Method != http.MethodPost {
 		return apiError(http.StatusMethodNotAllowed, "метод не поддерживается")
@@ -96,6 +101,7 @@ func (a *Auth) login(w http.ResponseWriter, r *http.Request) error {
 	return nil
 }
 
+// logout отзывает токен сессии.
 func (a *Auth) logout(w http.ResponseWriter, r *http.Request) error {
 	if r.Method != http.MethodPost {
 		return apiError(http.StatusMethodNotAllowed, "метод не поддерживается")
@@ -113,6 +119,7 @@ func (a *Auth) logout(w http.ResponseWriter, r *http.Request) error {
 	return nil
 }
 
+// Middleware проверяет авторизацию входящих запросов.
 func (a *Auth) Middleware(next http.Handler) http.Handler {
 	mux := http.NewServeMux()
 	mux.Handle("/login", handlerFunc(a.login))
@@ -127,6 +134,7 @@ func (a *Auth) Middleware(next http.Handler) http.Handler {
 	return mux
 }
 
+// NewHandler создаёт обработчик API с настройкой авторизации.
 func NewHandler(store Store, requireAuth bool) http.Handler {
 	h := (&Server{store: store}).routes()
 	if !requireAuth {

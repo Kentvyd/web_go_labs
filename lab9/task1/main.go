@@ -13,6 +13,7 @@ import (
 
 const baseURL = "http://localhost:8080"
 
+// main запускает меню CRUD-операций.
 func main() {
 	in := bufio.NewScanner(os.Stdin)
 	for {
@@ -42,12 +43,14 @@ func main() {
 	}
 }
 
+// ask считывает строку после приглашения.
 func ask(in *bufio.Scanner, prompt string) string {
 	fmt.Print(prompt)
 	in.Scan()
 	return strings.TrimSpace(in.Text())
 }
 
+// askUser считывает данные пользователя.
 func askUser(in *bufio.Scanner) []byte {
 	name := ask(in, "Имя: ")
 	email := ask(in, "Email: ")
@@ -60,6 +63,7 @@ func askUser(in *bufio.Scanner) []byte {
 	return body
 }
 
+// request отправляет запрос и выводит ответ сервера.
 func request(method, path string, body []byte) {
 	req, err := http.NewRequest(method, baseURL+path, strings.NewReader(string(body)))
 	if err != nil {

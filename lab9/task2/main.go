@@ -9,6 +9,7 @@ import (
 
 const baseURL = "http://localhost:8080"
 
+// report форматирует сообщение об ошибке.
 func report(err error) {
 	var apiErr *client.APIError
 	switch {
@@ -21,6 +22,7 @@ func report(err error) {
 	}
 }
 
+// main демонстрирует обработку ответов и ошибок API.
 func main() {
 	c := client.New(baseURL)
 

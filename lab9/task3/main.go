@@ -8,6 +8,7 @@ import (
 	"lab9/ui"
 )
 
+// main запускает консольное меню клиента.
 func main() {
 	app := &ui.App{
 		Client: client.New("http://localhost:8080"),

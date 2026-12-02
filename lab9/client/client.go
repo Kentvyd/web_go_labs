@@ -40,15 +40,18 @@ type APIError struct {
 	Message string
 }
 
+// Error формирует сообщение об ошибке API.
 func (e *APIError) Error() string {
 	return fmt.Sprintf("сервер вернул %d: %s", e.Status, e.Message)
 }
 
+// IsUnauthorized проверяет ошибку авторизации.
 func IsUnauthorized(err error) bool {
 	var apiErr *APIError
 	return errors.As(err, &apiErr) && apiErr.Status == http.StatusUnauthorized
 }
 
+// IsNotFound проверяет ошибку отсутствия ресурса.
 func IsNotFound(err error) bool {
 	var apiErr *APIError
 	return errors.As(err, &apiErr) && apiErr.Status == http.StatusNotFound
@@ -60,6 +63,7 @@ type Client struct {
 	http    *http.Client
 }
 
+// New создаёт клиента для указанного сервера.
 func New(baseURL string) *Client {
 	return &Client{
 		BaseURL: strings.TrimRight(baseURL, "/"),
@@ -67,6 +71,7 @@ func New(baseURL string) *Client {
 	}
 }
 
+// do отправляет HTTP-запрос и разбирает ответ.
 func (c *Client) do(method, path string, in, out any) error {
 	var body io.Reader
 	if in != nil {
@@ -115,6 +120,7 @@ func (c *Client) do(method, path string, in, out any) error {
 	return nil
 }
 
+// List запрашивает список пользователей с фильтрами.
 func (c *Client) List(q ListQuery) (ListResponse, error) {
 	v := url.Values{}
 	if q.Name != "" {
@@ -143,24 +149,28 @@ func (c *Client) List(q ListQuery) (ListResponse, error) {
 	return resp, err
 }
 
+// Get запрашивает пользователя по идентификатору.
 func (c *Client) Get(id int) (User, error) {
 	var u User
 	err := c.do(http.MethodGet, "/users/"+strconv.Itoa(id), nil, &u)
 	return u, err
 }
 
+// Create отправляет запрос на создание пользователя.
 func (c *Client) Create(u User) (User, error) {
 	var created User
 	err := c.do(http.MethodPost, "/users", u, &created)
 	return created, err
 }
 
+// Update отправляет запрос на обновление пользователя.
 func (c *Client) Update(id int, u User) (User, error) {
 	var updated User
 	err := c.do(http.MethodPut, "/users/"+strconv.Itoa(id), u, &updated)
 	return updated, err
 }
 
+// Delete отправляет запрос на удаление пользователя.
 func (c *Client) Delete(id int) error {
 	return c.do(http.MethodDelete, "/users/"+strconv.Itoa(id), nil, nil)
 }

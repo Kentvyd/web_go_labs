@@ -9,6 +9,7 @@ import (
 	"lab9/api"
 )
 
+// main открывает базу и запускает сервер.
 func main() {
 	addr := flag.String("addr", ":8080", "адрес, на котором слушает сервер")
 	dbPath := flag.String("db", "users.db", "файл базы данных SQLite")

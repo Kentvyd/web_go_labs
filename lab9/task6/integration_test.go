@@ -16,6 +16,7 @@ import (
 	"lab9/ui"
 )
 
+// newServer создаёт тестовый сервер с временной базой.
 func newServer(t *testing.T, requireAuth bool) *httptest.Server {
 	t.Helper()
 	store, err := api.NewSQLStore(filepath.Join(t.TempDir(), "test.db"))
@@ -29,10 +30,12 @@ func newServer(t *testing.T, requireAuth bool) *httptest.Server {
 	return srv
 }
 
+// newUser создаёт тестового пользователя.
 func newUser(i int) client.User {
 	return client.User{Name: fmt.Sprintf("User%d", i), Email: fmt.Sprintf("user%d@example.com", i), Age: 20 + i}
 }
 
+// TestCRUDWithoutAuth проверяет CRUD-операции без авторизации.
 func TestCRUDWithoutAuth(t *testing.T) {
 	srv := newServer(t, false)
 	c := client.New(srv.URL)
@@ -69,6 +72,7 @@ func TestCRUDWithoutAuth(t *testing.T) {
 	}
 }
 
+// TestServerErrorsBecomeAPIErrors проверяет преобразование ошибок сервера.
 func TestServerErrorsBecomeAPIErrors(t *testing.T) {
 	srv := newServer(t, false)
 	c := client.New(srv.URL)
@@ -94,6 +98,7 @@ func TestServerErrorsBecomeAPIErrors(t *testing.T) {
 	}
 }
 
+// TestPaginationAndFilters проверяет пагинацию и фильтрацию.
 func TestPaginationAndFilters(t *testing.T) {
 	srv := newServer(t, false)
 	c := client.New(srv.URL)
@@ -117,6 +122,7 @@ func TestPaginationAndFilters(t *testing.T) {
 	}
 }
 
+// TestAuthorization проверяет авторизацию клиента.
 func TestAuthorization(t *testing.T) {
 	srv := newServer(t, true)
 
@@ -163,6 +169,7 @@ func TestAuthorization(t *testing.T) {
 	}
 }
 
+// TestConcurrentClients проверяет работу нескольких клиентов.
 func TestConcurrentClients(t *testing.T) {
 	srv := newServer(t, true)
 	const n = 10
@@ -199,6 +206,7 @@ func TestConcurrentClients(t *testing.T) {
 	}
 }
 
+// TestServerUnavailable проверяет обработку недоступности сервера.
 func TestServerUnavailable(t *testing.T) {
 	srv := newServer(t, false)
 	c := client.New(srv.URL)
@@ -211,6 +219,7 @@ func TestServerUnavailable(t *testing.T) {
 	}
 }
 
+// TestFormatting проверяет форматирование данных.
 func TestFormatting(t *testing.T) {
 	u := client.User{ID: 1, Name: "Anna", Email: "anna@example.com", Age: 25}
 	if got, want := client.FormatUser(u), "[1] Anna, anna@example.com, возраст 25"; got != want {
@@ -227,6 +236,7 @@ func TestFormatting(t *testing.T) {
 	}
 }
 
+// TestConsoleMenu проверяет работу консольного меню.
 func TestConsoleMenu(t *testing.T) {
 	srv := newServer(t, false)
 	input := strings.Join([]string{

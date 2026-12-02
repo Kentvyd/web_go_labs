@@ -5,10 +5,12 @@ import (
 	"strings"
 )
 
+// FormatUser форматирует сведения о пользователе.
 func FormatUser(u User) string {
 	return fmt.Sprintf("[%d] %s, %s, возраст %d", u.ID, u.Name, u.Email, u.Age)
 }
 
+// FormatTable форматирует таблицу пользователей.
 func FormatTable(users []User) string {
 	if len(users) == 0 {
 		return "(пусто)"
@@ -22,6 +24,7 @@ func FormatTable(users []User) string {
 	return strings.TrimRight(b.String(), "\n")
 }
 
+// FormatList форматирует страницу списка пользователей.
 func FormatList(r ListResponse) string {
 	return FormatTable(r.Data) + fmt.Sprintf("\nСтраница %d, на странице записей: %d, всего найдено: %d", r.Page, len(r.Data), r.Total)
 }

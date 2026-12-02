@@ -14,6 +14,7 @@ const (
 	tokenFile = "token.txt"
 )
 
+// main выполняет авторизацию и запускает меню.
 func main() {
 	c := client.New(baseURL)
 	c.LoadToken(tokenFile)
