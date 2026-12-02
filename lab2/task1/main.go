@@ -2,6 +2,7 @@ package main
 
 import "fmt"
 
+// main проверяет чётность введённого числа.
 func main() {
 	var n int
 	fmt.Print("Введите число: ")
