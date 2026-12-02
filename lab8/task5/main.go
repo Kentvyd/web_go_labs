@@ -35,6 +35,7 @@ type Server struct {
 	store Store
 }
 
+// writeJSON отправляет ответ в формате JSON.
 func writeJSON(w http.ResponseWriter, status int, v any) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(status)
@@ -45,6 +46,7 @@ type SQLStore struct {
 	db *sql.DB
 }
 
+// NewSQLStore открывает SQLite и создаёт таблицу пользователей.
 func NewSQLStore(dsn string) (*SQLStore, error) {
 	db, err := sql.Open("sqlite", dsn)
 	if err != nil {
@@ -65,10 +67,12 @@ func NewSQLStore(dsn string) (*SQLStore, error) {
 	return &SQLStore{db: db}, nil
 }
 
+// Close закрывает подключение к базе данных.
 func (s *SQLStore) Close() error {
 	return s.db.Close()
 }
 
+// Get возвращает пользователя по идентификатору.
 func (s *SQLStore) Get(id int) (User, error) {
 	var u User
 	err := s.db.QueryRow("SELECT id, name, email, age FROM users WHERE id = ?", id).Scan(&u.ID, &u.Name, &u.Email, &u.Age)
@@ -78,6 +82,7 @@ func (s *SQLStore) Get(id int) (User, error) {
 	return u, err
 }
 
+// Create добавляет пользователя и присваивает ему идентификатор.
 func (s *SQLStore) Create(u User) (User, error) {
 	res, err := s.db.Exec("INSERT INTO users (name, email, age) VALUES (?, ?, ?)", u.Name, u.Email, u.Age)
 	if err != nil {
@@ -91,6 +96,7 @@ func (s *SQLStore) Create(u User) (User, error) {
 	return u, nil
 }
 
+// Update обновляет данные пользователя.
 func (s *SQLStore) Update(id int, u User) (User, error) {
 	res, err := s.db.Exec("UPDATE users SET name = ?, email = ?, age = ? WHERE id = ?", u.Name, u.Email, u.Age, id)
 	if err != nil {
@@ -107,6 +113,7 @@ func (s *SQLStore) Update(id int, u User) (User, error) {
 	return u, nil
 }
 
+// Delete удаляет пользователя по идентификатору.
 func (s *SQLStore) Delete(id int) error {
 	res, err := s.db.Exec("DELETE FROM users WHERE id = ?", id)
 	if err != nil {
@@ -122,6 +129,7 @@ func (s *SQLStore) Delete(id int) error {
 	return nil
 }
 
+// main запускает REST API.
 func main() {
 	store, err := NewSQLStore("users.db")
 	if err != nil {
@@ -140,22 +148,26 @@ type APIError struct {
 	Message string
 }
 
+// Error возвращает текст ошибки API.
 func (e *APIError) Error() string {
 	return e.Message
 }
 
+// apiError создаёт ошибку API с HTTP-статусом.
 func apiError(status int, message string) *APIError {
 	return &APIError{Status: status, Message: message}
 }
 
 type handlerFunc func(w http.ResponseWriter, r *http.Request) error
 
+// ServeHTTP выполняет обработчик и преобразует ошибку в ответ.
 func (f handlerFunc) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if err := f(w, r); err != nil {
 		writeError(w, err)
 	}
 }
 
+// writeError отправляет ошибку в формате JSON.
 func writeError(w http.ResponseWriter, err error) {
 	var apiErr *APIError
 	switch {
@@ -169,11 +181,13 @@ func writeError(w http.ResponseWriter, err error) {
 	}
 }
 
+// normalize удаляет лишние пробелы из данных пользователя.
 func (u *User) normalize() {
 	u.Name = strings.TrimSpace(u.Name)
 	u.Email = strings.TrimSpace(u.Email)
 }
 
+// validate проверяет данные пользователя.
 func (u User) validate() error {
 	if u.Name == "" || utf8.RuneCountInString(u.Name) > 100 {
 		return apiError(http.StatusUnprocessableEntity, "имя обязательно и не должно быть длиннее 100 символов")
@@ -188,6 +202,7 @@ func (u User) validate() error {
 	return nil
 }
 
+// decodeUser читает и проверяет данные пользователя из JSON.
 func decodeUser(r *http.Request) (User, error) {
 	var u User
 	dec := json.NewDecoder(r.Body)
@@ -202,6 +217,7 @@ func decodeUser(r *http.Request) (User, error) {
 	return u, nil
 }
 
+// parseID извлекает идентификатор пользователя из адреса.
 func parseID(path string) (int, error) {
 	id, err := strconv.Atoi(strings.TrimPrefix(path, "/users/"))
 	if err != nil || id < 1 {
@@ -210,6 +226,7 @@ func parseID(path string) (int, error) {
 	return id, nil
 }
 
+// routes связывает маршруты с обработчиками.
 func (s *Server) routes() http.Handler {
 	mux := http.NewServeMux()
 	mux.Handle("/users", handlerFunc(s.handleUsers))
@@ -220,6 +237,7 @@ func (s *Server) routes() http.Handler {
 	return mux
 }
 
+// handleUsers обрабатывает запросы к списку пользователей.
 func (s *Server) handleUsers(w http.ResponseWriter, r *http.Request) error {
 	switch r.Method {
 	case http.MethodGet:
@@ -231,6 +249,7 @@ func (s *Server) handleUsers(w http.ResponseWriter, r *http.Request) error {
 	}
 }
 
+// createUser создаёт пользователя через API.
 func (s *Server) createUser(w http.ResponseWriter, r *http.Request) error {
 	u, err := decodeUser(r)
 	if err != nil {
@@ -244,6 +263,7 @@ func (s *Server) createUser(w http.ResponseWriter, r *http.Request) error {
 	return nil
 }
 
+// handleUser обрабатывает запросы к отдельному пользователю.
 func (s *Server) handleUser(w http.ResponseWriter, r *http.Request) error {
 	id, err := parseID(r.URL.Path)
 	if err != nil {
@@ -295,6 +315,7 @@ type ListResponse struct {
 	Total int    `json:"total"`
 }
 
+// List возвращает страницу пользователей по фильтрам и общее число записей.
 func (s *SQLStore) List(p ListParams) ([]User, int, error) {
 	conditions := []string{}
 	args := []any{}
@@ -340,6 +361,7 @@ func (s *SQLStore) List(p ListParams) ([]User, int, error) {
 	return users, total, rows.Err()
 }
 
+// intParam читает целочисленный параметр запроса.
 func intParam(r *http.Request, name string, def int) (int, error) {
 	raw := r.URL.Query().Get(name)
 	if raw == "" {
@@ -352,6 +374,7 @@ func intParam(r *http.Request, name string, def int) (int, error) {
 	return n, nil
 }
 
+// listUsers формирует страницу списка с учётом фильтров.
 func (s *Server) listUsers(w http.ResponseWriter, r *http.Request) error {
 	page, err := intParam(r, "page", 1)
 	if err != nil {

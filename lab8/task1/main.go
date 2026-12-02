@@ -35,10 +35,12 @@ type MemoryStore struct {
 	nextID int
 }
 
+// NewMemoryStore создаёт хранилище в памяти.
 func NewMemoryStore() *MemoryStore {
 	return &MemoryStore{users: make(map[int]User), nextID: 1}
 }
 
+// List возвращает список пользователей.
 func (m *MemoryStore) List() ([]User, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -51,6 +53,7 @@ func (m *MemoryStore) List() ([]User, error) {
 	return list, nil
 }
 
+// Get возвращает пользователя по идентификатору.
 func (m *MemoryStore) Get(id int) (User, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -62,6 +65,7 @@ func (m *MemoryStore) Get(id int) (User, error) {
 	return u, nil
 }
 
+// Create добавляет пользователя и присваивает ему идентификатор.
 func (m *MemoryStore) Create(u User) (User, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -72,6 +76,7 @@ func (m *MemoryStore) Create(u User) (User, error) {
 	return u, nil
 }
 
+// Update обновляет данные пользователя.
 func (m *MemoryStore) Update(id int, u User) (User, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -84,6 +89,7 @@ func (m *MemoryStore) Update(id int, u User) (User, error) {
 	return u, nil
 }
 
+// Delete удаляет пользователя по идентификатору.
 func (m *MemoryStore) Delete(id int) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -99,12 +105,14 @@ type Server struct {
 	store Store
 }
 
+// writeJSON отправляет ответ в формате JSON.
 func writeJSON(w http.ResponseWriter, status int, v any) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(status)
 	json.NewEncoder(w).Encode(v)
 }
 
+// routes связывает маршруты с обработчиками.
 func (s *Server) routes() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/users", s.handleUsers)
@@ -112,6 +120,7 @@ func (s *Server) routes() http.Handler {
 	return mux
 }
 
+// storeError преобразует ошибку хранилища в HTTP-ответ.
 func storeError(w http.ResponseWriter, err error) {
 	if errors.Is(err, ErrNotFound) {
 		http.Error(w, "пользователь не найден", http.StatusNotFound)
@@ -120,6 +129,7 @@ func storeError(w http.ResponseWriter, err error) {
 	http.Error(w, "ошибка сервера", http.StatusInternalServerError)
 }
 
+// handleUsers обрабатывает запросы к списку пользователей.
 func (s *Server) handleUsers(w http.ResponseWriter, r *http.Request) {
 	switch r.Method {
 	case http.MethodGet:
@@ -146,6 +156,7 @@ func (s *Server) handleUsers(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+// handleUser обрабатывает запросы к отдельному пользователю.
 func (s *Server) handleUser(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.Atoi(strings.TrimPrefix(r.URL.Path, "/users/"))
 	if err != nil {
@@ -184,6 +195,7 @@ func (s *Server) handleUser(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+// main запускает REST API.
 func main() {
 	server := &Server{store: NewMemoryStore()}
 

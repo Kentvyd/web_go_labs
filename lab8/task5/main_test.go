@@ -11,6 +11,7 @@ import (
 	"testing"
 )
 
+// newHandler создаёт тестовый сервер с временной базой.
 func newHandler(t *testing.T) http.Handler {
 	t.Helper()
 	store, err := NewSQLStore(filepath.Join(t.TempDir(), "test.db"))
@@ -21,6 +22,7 @@ func newHandler(t *testing.T) http.Handler {
 	return (&Server{store: store}).routes()
 }
 
+// do выполняет тестовый HTTP-запрос.
 func do(t *testing.T, h http.Handler, method, path, body string) *httptest.ResponseRecorder {
 	t.Helper()
 	var reader io.Reader
@@ -42,6 +44,7 @@ func decode[T any](t *testing.T, rec *httptest.ResponseRecorder) T {
 	return v
 }
 
+// createUser создаёт пользователя через тестовый API.
 func createUser(t *testing.T, h http.Handler, name, email string, age int) User {
 	t.Helper()
 	body := fmt.Sprintf(`{"name":%q,"email":%q,"age":%d}`, name, email, age)
@@ -52,6 +55,7 @@ func createUser(t *testing.T, h http.Handler, name, email string, age int) User 
 	return decode[User](t, rec)
 }
 
+// TestCreateUser проверяет создание пользователя.
 func TestCreateUser(t *testing.T) {
 	h := newHandler(t)
 	rec := do(t, h, http.MethodPost, "/users", `{"name":"Anna","email":"anna@example.com","age":25}`)
@@ -64,6 +68,7 @@ func TestCreateUser(t *testing.T) {
 	}
 }
 
+// TestCreateUserInvalid проверяет отклонение неверных данных.
 func TestCreateUserInvalid(t *testing.T) {
 	h := newHandler(t)
 	cases := []struct {
@@ -90,6 +95,7 @@ func TestCreateUserInvalid(t *testing.T) {
 	}
 }
 
+// TestErrorFormat проверяет единый формат ошибок.
 func TestErrorFormat(t *testing.T) {
 	h := newHandler(t)
 	rec := do(t, h, http.MethodGet, "/users/999", "")
@@ -102,6 +108,7 @@ func TestErrorFormat(t *testing.T) {
 	}
 }
 
+// TestListUsers проверяет получение списка пользователей.
 func TestListUsers(t *testing.T) {
 	h := newHandler(t)
 
@@ -122,6 +129,7 @@ func TestListUsers(t *testing.T) {
 	}
 }
 
+// TestGetUser проверяет получение пользователя по идентификатору.
 func TestGetUser(t *testing.T) {
 	h := newHandler(t)
 	created := createUser(t, h, "Anna", "anna@example.com", 25)
@@ -145,6 +153,7 @@ func TestGetUser(t *testing.T) {
 	}
 }
 
+// TestUpdateUser проверяет обновление пользователя.
 func TestUpdateUser(t *testing.T) {
 	h := newHandler(t)
 	createUser(t, h, "Anna", "anna@example.com", 25)
@@ -182,6 +191,7 @@ func TestUpdateUser(t *testing.T) {
 	}
 }
 
+// TestDeleteUser проверяет удаление пользователя.
 func TestDeleteUser(t *testing.T) {
 	h := newHandler(t)
 	createUser(t, h, "Anna", "anna@example.com", 25)
@@ -200,6 +210,7 @@ func TestDeleteUser(t *testing.T) {
 	}
 }
 
+// fiveUsers создаёт пять пользователей для проверки списка.
 func fiveUsers(t *testing.T, h http.Handler) {
 	t.Helper()
 	createUser(t, h, "Anna", "anna@example.com", 20)
@@ -209,6 +220,7 @@ func fiveUsers(t *testing.T, h http.Handler) {
 	createUser(t, h, "Dmitry", "dmitry@example.com", 60)
 }
 
+// TestPagination проверяет разбиение списка на страницы.
 func TestPagination(t *testing.T) {
 	h := newHandler(t)
 	fiveUsers(t, h)
@@ -234,6 +246,7 @@ func TestPagination(t *testing.T) {
 	}
 }
 
+// TestFilters проверяет фильтрацию пользователей.
 func TestFilters(t *testing.T) {
 	h := newHandler(t)
 	fiveUsers(t, h)
@@ -259,6 +272,7 @@ func TestFilters(t *testing.T) {
 	}
 }
 
+// TestInvalidQueryParams проверяет обработку неверных параметров.
 func TestInvalidQueryParams(t *testing.T) {
 	h := newHandler(t)
 	for _, query := range []string{"page=0", "page=abc", "limit=0", "limit=-1", "min_age=-5", "min_age=50&max_age=10"} {
@@ -270,6 +284,7 @@ func TestInvalidQueryParams(t *testing.T) {
 	}
 }
 
+// TestMethodNotAllowed проверяет обработку неподдерживаемого метода.
 func TestMethodNotAllowed(t *testing.T) {
 	h := newHandler(t)
 	createUser(t, h, "Anna", "anna@example.com", 25)
@@ -286,6 +301,7 @@ func TestMethodNotAllowed(t *testing.T) {
 	}
 }
 
+// TestUnknownRoute проверяет ответ на неизвестный маршрут.
 func TestUnknownRoute(t *testing.T) {
 	h := newHandler(t)
 	rec := do(t, h, http.MethodGet, "/nothing", "")
