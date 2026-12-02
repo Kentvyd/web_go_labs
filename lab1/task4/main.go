@@ -2,6 +2,7 @@ package main
 
 import "fmt"
 
+// main выводит результаты арифметических операций.
 func main() {
 	var a, b int = 15, 4
 

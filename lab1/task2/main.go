@@ -2,6 +2,7 @@ package main
 
 import "fmt"
 
+// main показывает значения переменных разных типов.
 func main() {
 	var age int = 20
 	var price float64 = 73.59

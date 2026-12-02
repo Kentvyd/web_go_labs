@@ -2,6 +2,7 @@ package main
 
 import "fmt"
 
+// main демонстрирует краткое объявление переменных.
 func main() {
 	city := "Самара"
 	year := 2026
